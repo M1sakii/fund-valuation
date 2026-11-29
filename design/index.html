@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-palette="default" data-theme-mode="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fund Valuation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="profile">
+      <div class="avatar" aria-hidden="true">F</div>
+      <div class="profile-info">
+        <div class="profile-name">Fund Valuation</div>
+        <div class="profile-status" id="statusLine">已收盘 · 16:57:15</div>
+      </div>
+      <div class="profile-actions">
+        <button class="icon-btn" id="privacyBtn" aria-label="隐私设置" aria-haspopup="true"
+                aria-expanded="false" title="隐私设置">
+          <svg class="icon-eye" viewBox="0 0 24 24" width="17" height="17" fill="none"
+               stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg class="icon-eye-off" viewBox="0 0 24 24" width="17" height="17" fill="none"
+               stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18.6 18.6 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2m-6.7-1.1a3 3 0 1 1-4.2-4.2" />
+            <path d="M2 2l20 20" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" aria-label="设置" title="设置">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="refreshBtn" aria-label="刷新" title="刷新">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        </button>
+
+        <div class="privacy-pop" id="privacyPop" hidden>
+          <label class="pop-row">
+            <span>隐藏全部</span>
+            <input type="checkbox" id="hideAll" />
+            <span class="switch switch-sm" aria-hidden="true"></span>
+          </label>
+          <div class="pop-divider"></div>
+          <label class="pop-row">
+            <span>基金名称</span>
+            <input type="checkbox" data-hide="name" />
+            <span class="switch switch-sm" aria-hidden="true"></span>
+          </label>
+          <label class="pop-row">
+            <span>持仓</span>
+            <input type="checkbox" data-hide="holding" />
+            <span class="switch switch-sm" aria-hidden="true"></span>
+          </label>
+          <label class="pop-row">
+            <span>收益</span>
+            <input type="checkbox" data-hide="gain" />
+            <span class="switch switch-sm" aria-hidden="true"></span>
+          </label>
+          <label class="pop-row">
+            <span>资产</span>
+            <input type="checkbox" data-hide="asset" />
+            <span class="switch switch-sm" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="feed">
+      <section class="grid-2" id="indexGrid" aria-label="大盘指数"></section>
+
+      <section class="group" data-group="fund">
+        <button class="group-head" type="button" aria-expanded="true" aria-controls="fundBody">
+          <span class="group-caret" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+          <span class="group-name">Fund</span>
+          <span class="group-count" id="fundCount">0 只</span>
+          <span class="group-summary">
+            <span class="group-assets" id="fundAssets"></span>
+            <span class="group-gain">
+              <span class="group-earn" id="fundEarn"></span>
+              <span class="group-rate" id="fundRate"></span>
+            </span>
+          </span>
+        </button>
+        <div class="group-body" id="fundBody">
+          <div class="group-inner">
+            <div class="account-bar" id="fundAccounts" hidden></div>
+            <div class="group-toolbar">
+              <span class="sort-label">排序</span>
+              <div class="sort-actions" role="group" aria-label="基金排序">
+                <button class="sort-btn is-active" data-sort="rate" data-target="fund">当日涨幅</button>
+                <button class="sort-btn" data-sort="earn" data-target="fund">当日收益</button>
+                <button class="sort-btn" data-sort="value" data-target="fund">持仓余额</button>
+              </div>
+              <span class="source-hint" id="sourceHint"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="fundTable" data-hide="">
+                <thead>
+                  <tr>
+                    <th class="c-name">基金</th>
+                    <th class="c-code">代码</th>
+                    <th class="c-sector">板块</th>
+                    <th class="c-rate">当日涨幅</th>
+                    <th class="c-earn">当日收益</th>
+                    <th class="c-hold">持有收益</th>
+                    <th class="c-actual">实际净值</th>
+                    <th class="c-err">误差</th>
+                  </tr>
+                </thead>
+                <tbody id="fundRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="group" data-group="stock">
+        <div class="group-head-wrap">
+          <button class="group-head" type="button" aria-expanded="true" aria-controls="stockBody">
+            <span class="group-caret" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+            <span class="group-name">自选</span>
+            <span class="group-count" id="stockCount">0 只</span>
+            <span class="group-summary">
+              <span class="group-assets" id="stockAssets"></span>
+              <span class="group-gain">
+                <span class="group-earn" id="stockEarn"></span>
+                <span class="group-rate" id="stockRate"></span>
+              </span>
+            </span>
+          </button>
+          <button class="group-add" id="addStockBtn" type="button" title="添加自选" aria-label="添加自选">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </div>
+        <div class="group-body" id="stockBody">
+          <div class="group-inner">
+            <div class="group-toolbar">
+              <span class="sort-label">排序</span>
+              <div class="sort-actions" role="group" aria-label="自选排序">
+                <button class="sort-btn is-active" data-sort="rate" data-target="stock">当日涨幅</button>
+                <button class="sort-btn" data-sort="earn" data-target="stock">持仓盈亏</button>
+                <button class="sort-btn" data-sort="value" data-target="stock">持仓市值</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table stock-table" id="stockTable" data-hide="">
+                <thead>
+                  <tr>
+                    <th class="c-name">股票</th>
+                    <th class="c-code">代码</th>
+                    <th class="c-price">现价</th>
+                    <th class="c-rate">当日涨幅</th>
+                    <th class="c-day">当日收益</th>
+                    <th class="c-cost">成本</th>
+                    <th class="c-shares">持股</th>
+                    <th class="c-pnl">持仓盈亏</th>
+                  </tr>
+                </thead>
+                <tbody id="stockRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">设置</h2>
+        <button class="icon-btn" id="closeSettings" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <section class="setting-group" id="loginSection">
+          <h3 class="setting-title">养基宝账号</h3>
+          <p class="setting-desc" id="loginDesc">登录后同步真实基金持仓与估值</p>
+          <div class="login-box" id="loginBox" hidden>
+            <img class="login-qr" id="loginQr" alt="扫码登录二维码" />
+            <p class="login-status" id="loginStatus"></p>
+          </div>
+          <div class="login-actions">
+            <button class="btn-primary" id="loginBtn" type="button">扫码登录</button>
+            <button class="btn-ghost" id="logoutBtn" type="button" hidden>退出登录</button>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">估值来源</h3>
+          <p class="setting-desc">决定基金涨幅与当日收益按哪套口径计算，股票不受影响</p>
+          <div class="option-list">
+            <button class="option" type="button" data-source="yjb">
+              <span class="option-radio" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-name">养基宝估值</span>
+                <span class="option-sub">平台口径 · 覆盖全部持仓</span>
+              </span>
+            </button>
+            <button class="option" type="button" data-source="own">
+              <span class="option-radio" aria-hidden="true"></span>
+              <span class="option-text">
+                <span class="option-name">内置估值</span>
+                <span class="option-sub">指数替代 + 分层融合 · 主动基金 30 日均误差 0.81pp</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">显示</h3>
+          <label class="switch-row">
+            <span class="switch-label">大盘指数</span>
+            <input type="checkbox" id="toggleIndex" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <label class="switch-row">
+            <span class="switch-label">名称下方显示市值</span>
+            <input type="checkbox" id="toggleValue" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">基金表格列</h3>
+          <p class="setting-desc">勾选需要在基金表格中显示的列，名称常驻</p>
+          <div class="col-list">
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="code" checked /><span>基金代码</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="sector" checked /><span>所属板块</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="rate" checked /><span>当日涨幅</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="earn" checked /><span>当日收益</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="hold" checked /><span>持有收益</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="actual" /><span>实际净值</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="fund" data-col="err" /><span>误差</span></label>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">股票表格列</h3>
+          <p class="setting-desc">勾选需要在股票表格中显示的列，名称常驻</p>
+          <div class="col-list">
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="code" checked /><span>股票代码</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="price" checked /><span>现价</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="rate" checked /><span>当日涨幅</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="day" checked /><span>当日收益</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="cost" /><span>成本价</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="shares" /><span>持股数量</span></label>
+            <label class="col-item"><input type="checkbox" data-col-group="stock" data-col="pnl" checked /><span>持仓盈亏</span></label>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">列宽</h3>
+          <p class="setting-desc">拖拽表头右缘可调整列宽，点击下方按钮恢复默认</p>
+          <button class="btn-ghost reset-widths" id="resetWidths" type="button">重置列宽</button>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">涨跌配色</h3>
+          <p class="setting-desc">默认沿用红涨绿跌，代码风格取自编辑器语法高亮色</p>
+          <div class="palette-seg" role="group" aria-label="涨跌配色">
+            <button class="palette-option is-active" type="button" data-palette-val="default">
+              <span class="swatch" aria-hidden="true"><i class="sw-up"></i><i class="sw-down"></i></span>
+              <span>默认风格</span>
+            </button>
+            <button class="palette-option" type="button" data-palette-val="code">
+              <span class="swatch" aria-hidden="true"><i class="sw-up"></i><i class="sw-down"></i></span>
+              <span>代码风格</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3 class="setting-title">外观</h3>
+          <p class="setting-desc">跟随编辑器时，背景、卡片、边框与强调色取自当前 VS Code 主题</p>
+          <div class="theme-seg" role="group" aria-label="主题">
+            <button type="button" data-theme-val="auto">跟随编辑器</button>
+            <button type="button" data-theme-val="light">浅色</button>
+            <button type="button" data-theme-val="dark">深色</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-primary" id="doneSettings" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addStockModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="addStockTitle">
+      <div class="modal-head">
+        <h2 id="addStockTitle">添加自选</h2>
+        <button class="icon-btn" id="closeAddStock" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span class="field-label">股票代码</span>
+          <input type="text" id="stockCodeInput" inputmode="numeric" maxlength="6"
+                 placeholder="如 002584" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span class="field-label">成本价</span>
+          <input type="number" id="addCostInput" step="0.001" min="0" placeholder="可选，如 8.410" />
+        </label>
+        <label class="field">
+          <span class="field-label">持股数量</span>
+          <input type="number" id="addSharesInput" step="100" min="0" placeholder="可选，如 3800" />
+        </label>
+        <p class="field-hint" id="addStockHint">输入 6 位代码，可同时填写持仓成本与数量</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-primary" id="confirmAddStock" type="button">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="positionModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="positionTitle">
+      <div class="modal-head">
+        <h2 id="positionTitle">持仓设置</h2>
+        <button class="icon-btn" id="closePosition" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="field-desc" id="positionName"></p>
+        <label class="field">
+          <span class="field-label">成本价</span>
+          <input type="number" id="costInput" step="0.001" min="0" placeholder="0.000" />
+        </label>
+        <label class="field">
+          <span class="field-label">持股数量</span>
+          <input type="number" id="sharesInput" step="100" min="0" placeholder="0" />
+        </label>
+        <p class="field-hint" id="positionPreview"></p>
+      </div>
+      <div class="modal-foot modal-foot-split">
+        <button class="btn-danger" id="clearPosition" type="button">清除</button>
+        <button class="btn-primary" id="savePosition" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="host-bridge.js"></script>
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

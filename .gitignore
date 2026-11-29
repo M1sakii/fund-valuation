@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+*.vsix
+
+# vscode-extension/media 下由 design/ 同步生成的文件（唯一来源为 design/）
+vscode-extension/media/index.html
+vscode-extension/media/styles.css
+vscode-extension/media/mock.js
+vscode-extension/media/host-bridge.js
+vscode-extension/media/app.js
+
+# 日志
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+Desktop.ini

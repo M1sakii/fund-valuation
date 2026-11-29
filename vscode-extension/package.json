@@ -1,0 +1,249 @@
+{
+  "name": "fund-valuation",
+  "displayName": "Fund Valuation",
+  "description": "在编辑器内查看基金估值与自选股行情",
+  "version": "0.1.0",
+  "publisher": "fund-helper",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/M1sakii/fund-valuation.git",
+    "directory": "vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "fund",
+    "portfolio",
+    "stock",
+    "基金"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:fundValuation.sidebarView",
+    "onCommand:fundValuation.open",
+    "onCommand:fundValuation.openPanel",
+    "onCommand:fundValuation.refresh",
+    "onCommand:fundValuation.login"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "fundValuation.open",
+        "title": "Fund Valuation: 打开侧边栏",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "fundValuation.openPanel",
+        "title": "Fund Valuation: 打开底部面板",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "fundValuation.openEditor",
+        "title": "Fund Valuation: 在编辑器打开",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "fundValuation.refresh",
+        "title": "Fund Valuation: 刷新",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "fundValuation.settings",
+        "title": "Fund Valuation: 设置",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "fundValuation.login",
+        "title": "Fund Valuation: 扫码登录",
+        "icon": "$(account)"
+      },
+      {
+        "command": "fundValuation.logout",
+        "title": "Fund Valuation: 退出登录",
+        "icon": "$(sign-out)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "fund-valuation",
+          "title": "Fund Valuation",
+          "icon": "media/icon.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "fund-valuation-panel",
+          "title": "Fund Valuation",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "fund-valuation": [
+        {
+          "type": "webview",
+          "id": "fundValuation.sidebarView",
+          "name": "持仓"
+        }
+      ],
+      "fund-valuation-panel": [
+        {
+          "type": "webview",
+          "id": "fundValuation.panelView",
+          "name": "持仓"
+        }
+      ]
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "fundValuation.open",
+          "group": "navigation@100"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "fundValuation.refresh",
+          "group": "navigation",
+          "when": "view == fundValuation.sidebarView || view == fundValuation.panelView"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Fund Valuation",
+      "properties": {
+        "fundValuation.source": {
+          "type": "string",
+          "enum": [
+            "self",
+            "yjb"
+          ],
+          "enumDescriptions": [
+            "自研口径（分层融合）",
+            "平台口径（前十大加权）"
+          ],
+          "default": "self",
+          "description": "基金估值口径"
+        },
+        "fundValuation.palette": {
+          "type": "string",
+          "enum": [
+            "default",
+            "code"
+          ],
+          "enumDescriptions": [
+            "红涨绿跌",
+            "紫涨青跌"
+          ],
+          "default": "default",
+          "description": "涨跌配色"
+        },
+        "fundValuation.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "dark",
+            "light"
+          ],
+          "default": "auto",
+          "description": "面板主题，auto 表示跟随 VS Code"
+        },
+        "fundValuation.refreshInterval.fund": {
+          "type": "number",
+          "default": 15,
+          "minimum": 5,
+          "maximum": 300,
+          "description": "基金数据刷新间隔（秒），仅交易时段生效；非交易时段固定 5 分钟"
+        },
+        "fundValuation.refreshInterval.stock": {
+          "type": "number",
+          "default": 5,
+          "minimum": 2,
+          "maximum": 300,
+          "description": "股票行情刷新间隔（秒），仅交易时段生效；非交易时段固定 5 分钟"
+        },
+        "fundValuation.statusBar.mode": {
+          "type": "string",
+          "enum": [
+            "combined",
+            "split",
+            "hidden"
+          ],
+          "default": "combined",
+          "description": "状态栏展示形态"
+        },
+        "fundValuation.statusBar.alignment": {
+          "type": "string",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "default": "right"
+        },
+        "fundValuation.columns.hidden.fund": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "code",
+              "sector",
+              "rate",
+              "earn",
+              "hold",
+              "actual",
+              "err"
+            ]
+          },
+          "default": [],
+          "description": "基金表格隐藏的列"
+        },
+        "fundValuation.columns.hidden.stock": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "code",
+              "price",
+              "rate",
+              "day",
+              "cost",
+              "shares",
+              "pnl"
+            ]
+          },
+          "default": [],
+          "description": "自选表格隐藏的列"
+        },
+        "fundValuation.debug": {
+          "type": "boolean",
+          "default": false,
+          "description": "输出调试日志到「Fund Valuation」输出通道"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package --no-dependencies",
+    "publish": "vsce publish --no-dependencies",
+    "publish:patch": "vsce publish patch --no-dependencies",
+    "publish:minor": "vsce publish minor --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.21.5",
+    "qrcode": "^1.5.4",
+    "typescript": "^5.5.4"
+  }
+}

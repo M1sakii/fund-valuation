@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多账户分组 · 原型</title>
+<style>
+  :root {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --card-2: #242424;
+    --border: #2c2c2c;
+    --text: #cccccc;
+    --text-strong: #e4e4e4;
+    --text-2: #a0a0a0;
+    --text-3: #6e6e6e;
+    --up: #ff4d4f;
+    --down: #3ddc84;
+    --accent: #2f6fed;
+    --accent-soft: #14243d;
+    --radius-sm: 6px;
+    --radius: 9px;
+    --font: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 32px;
+  }
+
+  .proto-bar {
+    padding: 8px 14px;
+    background: #2a2110;
+    border-bottom: 1px solid #4a3a18;
+    color: #d7a94b;
+    font-size: 12px;
+  }
+
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 12px 0;
+  }
+
+  .group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .caret { color: var(--text-3); font-size: 11px; }
+
+  .group-name { font-weight: 600; color: var(--text-strong); }
+
+  .group-count { color: var(--text-3); font-size: 12px; }
+
+  .group-summary {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .assets { color: var(--text-2); font-size: 12px; }
+
+  .earn { font-weight: 600; }
+  .rate { color: var(--text-2); font-size: 12px; }
+
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--text-2); }
+
+  /* 账户胶囊 */
+  .account-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 0;
+    flex-wrap: wrap;
+  }
+
+  .account-label {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-right: 2px;
+  }
+
+  .account-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .account-tab:hover { background: var(--card-2); color: var(--text); }
+
+  .account-tab.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text-strong);
+  }
+
+  .account-tab .count {
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  .account-tab.is-active .count { color: var(--accent); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    color: var(--text-3);
+    font-size: 12px;
+  }
+
+  .sort-btn {
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: default;
+  }
+
+  .sort-btn.is-active {
+    border-color: var(--border);
+    background: var(--card-2);
+    color: var(--text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    padding: 6px 8px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 500;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  .cell-name { color: var(--text-strong); }
+  .cell-sub { display: block; font-size: 11px; color: var(--text-3); }
+  .cell-code { color: var(--text-2); font-size: 12px; }
+  .cell-sector { color: var(--text-2); font-size: 12px; }
+  .cell-strong { font-weight: 600; }
+
+  .rate-val { display: inline-block; }
+
+  .rate-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+    border: 1px solid var(--text-3);
+    border-radius: 50%;
+    font-style: normal;
+    font-size: 8px;
+    line-height: 1;
+    color: var(--text-3);
+    vertical-align: -1px;
+  }
+
+  .empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-3);
+  }
+
+  .notes {
+    max-width: 760px;
+    margin: 18px auto 0;
+    padding: 14px 16px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  .notes h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .notes ol { margin: 0; padding-left: 18px; }
+  .notes li { margin-bottom: 3px; }
+  .notes code {
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--card-2);
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+  <div class="proto-bar">原型演示 · 多账户分组 · 仅确认交互与布局，未改动现有面板</div>
+
+  <div class="app">
+    <section class="group">
+      <div class="group-head">
+        <span class="caret">▼</span>
+        <span class="group-name">基金</span>
+        <span class="group-count" id="fundCount"></span>
+        <span class="group-summary">
+          <span class="assets" id="fundAssets"></span>
+          <span class="earn" id="fundEarn"></span>
+          <span class="rate" id="fundRate"></span>
+        </span>
+      </div>
+
+      <div class="group-inner">
+        <div class="account-bar" id="accountBar"></div>
+
+        <div class="toolbar">
+          <span>排序</span>
+          <button class="sort-btn is-active">当日涨幅</button>
+          <button class="sort-btn">当日收益</button>
+          <button class="sort-btn">持仓余额</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>基金</th>
+              <th>代码</th>
+              <th>板块</th>
+              <th>当日涨幅</th>
+              <th>当日收益</th>
+              <th>持有收益</th>
+            </tr>
+          </thead>
+          <tbody id="fundRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="notes">
+      <h3>设计要点</h3>
+      <ol>
+        <li>账户胶囊位于分组工具栏上方，随分组一起折叠，不新增顶层分组。</li>
+        <li>选中「全部」时使用 <code>all_account_config</code> 的汇总；选中单账户时直接使用 <code>account_collect.account_data[]</code> 的 <code>account_assets / today_income</code>，不从列表重算，避免误差。</li>
+        <li>账户数 ≤ 1 或 <code>is_single_account_model = 1</code> 时整行隐藏，不占空间。</li>
+        <li>跨账户持有的基金按 <code>hold_account_data[]</code> 过滤并重算市值；持有收益按市值比例分摊。</li>
+        <li>选中账户持久化到 <code>globalState.accountId</code>，<code>0</code> 表示全部。</li>
+        <li>状态栏与 tooltip 始终按「全部」口径，不跟随面板筛选，避免漏看资产。</li>
+        <li>「实」标记表示当日涨跌幅来自已公布的实际净值；未公布的显示估值，不加标记。</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    var ACCOUNTS = [
+      { id: 0, title: "全部", count: 7, assets: 254898.34, income: 30505.36, rate: 13.59 },
+      { id: 895289, title: "基金", count: 6, assets: 234898.34, income: 28554.69, rate: 13.84 },
+      { id: 35523906, title: "测试", count: 1, assets: 20000, income: 1950.67, rate: 10.81 }
+    ];
+
+    var FUNDS = [
+      { code: "002053", name: "诺安优势行业混合C", sector: "—", value: 20000, holdEarn: 1, rate: 10.81, published: true, account: 35523906 },
+      { code: "020671", name: "易方达科创芯片ETF联接C", sector: "科创芯片", value: 90122.55, holdEarn: 5355.68, rate: 16.35, published: true, account: 895289 },
+      { code: "020357", name: "华夏半导体材料设备ETF联接C", sector: "半导体材料", value: 76443.93, holdEarn: 519.89, rate: 16.51, published: true, account: 895289 },
+      { code: "024203", name: "永赢制造升级智选混合发起C", sector: "—", value: 18425.6, holdEarn: -1911.6, rate: 10.17, published: true, account: 895289 },
+      { code: "015790", name: "永赢高端装备智选混合发起C", sector: "商业航天", value: 18263.06, holdEarn: -15500.4, rate: 9.26, published: true, account: 895289 },
+      { code: "018419", name: "广发碳中和主题混合发起式C", sector: "储能", value: 20535.46, holdEarn: -7964.54, rate: 2.65, published: true, account: 895289 },
+      { code: "023754", name: "永赢信息产业智选混合发起C", sector: "—", value: 11107.74, holdEarn: -15391.92, rate: 12.97, published: true, account: 895289 }
+    ];
+
+    var selected = 0;
+
+    function dayEarnOf(value, rate) {
+      var factor = 1 + rate / 100;
+      return factor > 0 ? value - value / factor : 0;
+    }
+
+    function fmtMoney(v) {
+      return v.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtInt(v) {
+      return (v >= 0 ? "+" : "-") + Math.round(Math.abs(v)).toLocaleString("zh-CN");
+    }
+
+    function fmtPct(v) {
+      return (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
+    }
+
+    function cls(v) {
+      return v > 0 ? "up" : v < 0 ? "down" : "flat";
+    }
+
+    function renderTabs() {
+      var bar = document.getElementById("accountBar");
+      if (ACCOUNTS.length <= 1) {
+        bar.hidden = true;
+        return;
+      }
+      bar.innerHTML =
+        '<span class="account-label">账户</span>' +
+        ACCOUNTS.map(function (a) {
+          return (
+            '<button class="account-tab' + (a.id === selected ? " is-active" : "") +
+            '" data-id="' + a.id + '">' +
+            a.title + ' <span class="count">' + a.count + "</span></button>"
+          );
+        }).join("");
+    }
+
+    function renderSummary() {
+      var account = ACCOUNTS.filter(function (a) { return a.id === selected; })[0];
+      document.getElementById("fundCount").textContent = account.count + " 只";
+      document.getElementById("fundAssets").textContent = fmtMoney(account.assets);
+      document.getElementById("fundEarn").textContent = fmtInt(account.income);
+      document.getElementById("fundEarn").className = "earn " + cls(account.income);
+      document.getElementById("fundRate").textContent = "(" + fmtPct(account.rate) + ")";
+      document.getElementById("fundRate").className = "rate " + cls(account.rate);
+    }
+
+    function renderRows() {
+      var rows = FUNDS.filter(function (f) {
+        return selected === 0 || f.account === selected;
+      }).sort(function (a, b) {
+        return b.rate - a.rate;
+      });
+
+      var tbody = document.getElementById("fundRows");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">该账户暂无持仓</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function (f) {
+        var earn = dayEarnOf(f.value, f.rate);
+        var rateHtml = fmtPct(f.rate) +
+          (f.published ? '<i class="rate-flag">实</i>' : "");
+        return (
+          "<tr>" +
+            '<td><span class="cell-name">' + f.name + "</span></td>" +
+            '<td class="cell-code">' + f.code + "</td>" +
+            '<td class="cell-sector">' + f.sector + "</td>" +
+            '<td class="cell-strong ' + cls(f.rate) + '"><span class="rate-val">' + rateHtml + "</span></td>" +
+            '<td class="cell-strong ' + cls(earn) + '">' + fmtInt(earn) + "</td>" +
+            '<td class="cell-strong ' + cls(f.holdEarn) + '">' + fmtInt(f.holdEarn) + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderSummary();
+      renderRows();
+    }
+
+    document.getElementById("accountBar").addEventListener("click", function (e) {
+      var btn = e.target.closest(".account-tab");
+      if (!btn) return;
+      selected = Number(btn.dataset.id);
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
